@@ -1,0 +1,24 @@
+name: Check the colourings
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: SHA-256 of the colourings
+        run: cd graphs && sha256sum --check SHA256SUMS
+      - run: cc -O3 -o kclique check/kclique.c
+      - name: 348 vertices, no red K_8
+        run: ./kclique graphs/r8_10_348.txt 1 8 | tee out.txt && grep -q ': 0 cliques' out.txt
+      - name: 348 vertices, no blue K_10
+        run: ./kclique graphs/r8_10_348.txt 0 10 | tee out.txt && grep -q ': 0 cliques' out.txt
+      - name: 1452 vertices, no red K_8
+        run: ./kclique graphs/r8_19_1452.txt 1 8 | tee out.txt && grep -q ': 0 cliques' out.txt
+      - name: 1452 vertices, no blue K_19
+        run: python3 check/check_blue_1452.py graphs/r8_19_1452.txt
