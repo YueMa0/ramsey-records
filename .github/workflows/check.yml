@@ -29,3 +29,5 @@ jobs:
           grep -q ': 0 cliques' out.txt
       - name: 1452 vertices, no blue K_19
         run: python3 check/check_blue_1452.py graphs/r8_19_1452.txt
+      - name: 1706 vertices, no red K_12 and no blue K_13
+        run: python3 check/check_1706.py
