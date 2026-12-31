@@ -31,3 +31,11 @@ jobs:
         run: python3 check/check_blue_1452.py graphs/r8_19_1452.txt
       - name: 1706 vertices, no red K_12 and no blue K_13
         run: python3 check/check_1706.py
+      - name: Compile the check with labels
+        run: c++ -O3 -std=c++17 -o check_labels check/check_labels.cpp
+      - name: 1706 vertices, no red K_12 and no blue K_13, second program
+        run: ./check_labels graphs/r12_13_1706.txt graphs/r12_13_1706_labels.txt 11 12
+      - name: 1788 vertices, no red K_12 and no blue K_14
+        run: ./check_labels graphs/r12_14_1788.txt graphs/r12_14_1788_labels.txt 11 13
+      - name: 1884 vertices, no red K_12 and no blue K_15
+        run: ./check_labels graphs/r12_15_1884.txt graphs/r12_15_1884_labels.txt 11 14
