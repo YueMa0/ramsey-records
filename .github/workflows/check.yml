@@ -45,3 +45,14 @@ jobs:
         run: ./check_labels graphs/r12_14_1815.txt graphs/r12_14_1815_labels.txt 11 13
       - name: 1934 vertices, no red K_12 and no blue K_15
         run: ./check_labels graphs/r12_15_1934.txt graphs/r12_15_1934_labels.txt 11 14
+  row9:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: The graphs for R(9,s), all lines of row9/cells.txt
+        run: sh row9/check/run_checks.sh
+      - name: Controls, wrong input must be noticed
+        run: python3 row9/check/controls.py
+      - name: The smallest graph, exhaustive search in the whole matrix
+        run: sh row9/check/run_checks.sh plain

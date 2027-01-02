@@ -1,0 +1,13 @@
+# One line for each graph: it has 36n points and shows R(9,s) >= 36n+1, where s = a+7.
+# n: points of the base graph B; a: points of its largest independent set; H: "colours" if H comes from two colours of
+# the points, otherwise "pairs"; sha256: of the file that check/expand.py writes.
+# s n a H sha256
+15 35 8 colours b47571ef7c49dc51d34d35730bc998634b9cb3316709937af23e39b8b388efa0
+20 64 13 colours 77c8d126f80f3c46b95b219241235b752aea9319a027a24cbc02a0956b6229e4
+22 81 15 colours a635081d7e24abb5c150c823073b808fc57b2d98db5ee075234284bb875b65ec
+23 90 16 colours 77ec3ca30864eb34d1afcbab91d4ca4893fa672990c0d8fb7155bdd0693684e5
+24 99 17 colours 64613e887bad53499a0507c6974b8d4d24a05ced6d06fa6bd0b9a68d66004221
+25 108 18 colours ad4ad1d857ccee67dea4530b7d0c4ab5bf6484baa5550629b1a572ac9b354ef7
+26 114 19 pairs f9ff88896dd6b531a025cee5eb5fcb84f04ac038610921d8f3380f71b561506d
+27 120 20 colours 51a1cc6d8159746f92ad3f05be9e66a5b7739a82f654f7c8582424540857232e
+28 128 21 pairs 74bff7085c23050d6f4e89a7fc43ada939247f1300e5c8deef97e6b0247ccee0

@@ -1,6 +1,6 @@
-# Ramsey lower bounds: explicit colourings for R(8,10), R(8,19) and seven cells in the rows 11 and 12
+# Ramsey lower bounds: explicit colourings for R(8,10), R(8,19) and seven cells in the rows 11, 12 and nine cells in row 9
 
-This repository is a record of nine explicit red/blue colourings of complete graphs, with programs that check them and Lean proofs of the bounds.
+This repository is a record of nine explicit red/blue colourings of complete graphs, with programs that check them and Lean proofs of the bounds. The folder [row9](row9) adds nine bounds for R(9,s), with programs that check them and Lean proofs.
 
 | Bound | Colouring | It contains | Previous bound, listed at ramseygraphs.org |
 |---|---|---|---|
@@ -15,6 +15,22 @@ This repository is a record of nine explicit red/blue colourings of complete gra
 | R(12,15) ≥ 1935 | [graphs/r12_15_1934.txt](graphs/r12_15_1934.txt), 1934 vertices | no red K₁₂ and no blue K₁₅ | [1852](https://www.ramseygraphs.org/cell/12/15); also 1865, by W. Mitchell, [doi:10.5281/zenodo.25734171](https://doi.org/10.5281/zenodo.25734171) (1 January 2027) |
 
 To our knowledge the seven bounds in the rows 11 and 12 are new; for R(8,10) and R(8,19) see the note on J. A. Liu's work [below](#r810-and-r819). None of the nine has been peer reviewed. Until 1 January 2027 this repository had R(12,13) ≥ 1707, R(12,14) ≥ 1789 and R(12,15) ≥ 1885; those colourings and their proofs are in [its history](https://github.com/YueMa0/ramsey-records/tree/add0dae).
+
+**Row 9.** The folder [row9](row9) has nine more bounds. Each of them comes from a graph that has no 9 pairwise joined points and no s pairwise not joined points.
+
+| Bound | Graph | Base graph | Largest bound found elsewhere |
+|---|---|---|---|
+| R(9,15) ≥ 1261 | 1260 points | [35 points](row9/drawings/B35.txt), a = 8 | [1225](https://www.ramseygraphs.org/cell/9/15), Poojan Vachharajani (1 January 2027) |
+| R(9,20) ≥ 2305 | 2304 points | [64 points](row9/drawings/B64.txt), a = 13 | [2269](https://www.ramseygraphs.org/cell/9/20), Poojan Vachharajani (1 January 2027) |
+| R(9,22) ≥ 2917 | 2916 points | [81 points](row9/drawings/B81.txt), a = 15 | [2853](https://www.ramseygraphs.org/cell/9/22), Will Mitchell (1 January 2027) |
+| R(9,23) ≥ 3241 | 3240 points | [90 points](row9/drawings/B90.txt), a = 16 | [3081](https://www.ramseygraphs.org/cell/9/23), Will Mitchell (1 January 2027) |
+| R(9,24) ≥ 3565 | 3564 points | [99 points](row9/drawings/B99.txt), a = 17 | [3373](https://www.ramseygraphs.org/cell/9/24), Will Mitchell (1 January 2027) |
+| R(9,25) ≥ 3889 | 3888 points | [108 points](row9/drawings/B108.txt), a = 18 | [3601](https://www.ramseygraphs.org/cell/9/25), Will Mitchell (1 January 2027) |
+| R(9,26) ≥ 4105 | 4104 points | [114 points](row9/drawings/B114.txt), a = 19 | [3961](https://www.ramseygraphs.org/cell/9/26), Will Mitchell (1 January 2027) |
+| R(9,27) ≥ 4321 | 4320 points | [120 points](row9/drawings/B120.txt), a = 20 | 3977, from R(9,26) ≥ [3961](https://www.ramseygraphs.org/cell/9/26), Will Mitchell, and R(9,27) ≥ R(9,26) + 16 (Xu, Shao, Radziszowski) (1 January 2027) |
+| R(9,28) ≥ 4609 | 4608 points | [128 points](row9/drawings/B128.txt), a = 21 | [4561](https://www.ramseygraphs.org/cell/9/28), Will Mitchell (1 January 2027) |
+
+The sections below are about the first table, except the section [Row 9](#row-9).
 
 **File format.** A colouring of K_n is a file of n lines of n characters. Character j of line i is 1 if the edge ij is red and 0 if it is blue; the diagonal is 0. The SHA-256 values are in [graphs/SHA256SUMS](graphs/SHA256SUMS).
 
@@ -166,6 +182,24 @@ lake env lean --run Export.lean R1215 | cmp - ../graphs/r12_15_1934.txt
 
 `KERNELS=no sh verify.sh` repeats these checks and adds controls that must fail. Without `KERNELS=no` it also checks the exported proofs with nanoda, a type checker that is independent of Lean's own; nanoda accepted them.
 
+## Row 9
+
+The details are in [row9/README.md](row9/README.md). In short:
+
+- Each graph has 36n points and is made from a small *base graph* with n points (35 to 128). Every point of the base graph is replaced by 36 points. The rule for this is the ordered six-fold lift of J. A. Liu ([proofs/ORDERED.md](https://github.com/jamesal1/ramsey_records/blob/main/proofs/ORDERED.md)), used twice.
+- After this step there can still be sets of 9 pairwise joined points. Then certain pairs of points are changed from joined to not joined. This destroys all these sets, and it does not change the bound for sets of pairwise not joined points. The README has a proof of this last statement.
+- The base graphs are in [row9/drawings](row9/drawings). A program writes the large graphs. In the files of this folder 1 means joined and 0 means not joined.
+- The Lean proofs of all nine bounds are in [row9/lean](row9/lean).
+
+The checks that do not need Lean take less than a minute:
+
+```bash
+sh row9/check/run_checks.sh
+python3 row9/check/controls.py
+```
+
+They must end with `ALL CHECKS PASS` and `ALL CONTROLS PASS`.
+
 ## Credits
 
 - The colourings M(101) and M(797) are due to Mathon (1987) and Shearer (1986).
@@ -177,6 +211,7 @@ lake env lean --run Export.lean R1215 | cmp - ../graphs/r12_15_1934.txt
 - The colouring of K₂₆₈: Alexander Russell, [AlexxRussell/ramsey-lower-bounds](https://github.com/AlexxRussell/ramsey-lower-bounds), under the MIT license. It is contained in graphs/r11_16_1956.txt (the allblue vertices) and in lean_rows_11_12/R1116, with the colours exchanged.
 - The colouring of K₂₂₄: J. A. Liu, [jamesal1/ramsey_records](https://github.com/jamesal1/ramsey_records), under the Apache License 2.0. It is contained in graphs/r12_15_1934.txt (the allblue vertices) and in lean_rows_11_12/R1215; the edges of Liu's graph are blue here.
 - **Milos Tatarevic** ([arXiv:2608.06531](https://arxiv.org/abs/2608.06531)): five of the Lean modules in the folder RamseyIncrement of lean_rows_11_12, among them the definition of `ramseyNumber` and the basic lemmas.
+- Row 9: the lift, its use twice in a row and the reduction of nine joined points to small patterns are due to J. A. Liu. The other credits for this row are in [row9/README.md](row9/README.md#credits).
 - **Author**: Yue Ma. The work was done with AI systems: the colourings, the programs and the Lean proofs were made with Claude (Anthropic), used through Claude Code, and build on earlier work in the same project with OpenAI's Codex. Yue Ma directed the project and decides what is published.
 
 ## License

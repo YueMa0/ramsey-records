@@ -1,0 +1,23 @@
+name = "row9"
+version = "0.1.0"
+defaultTargets = ["Row9"]
+
+[leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.35.0"
+
+# five files of M. Tatarevic's package, unchanged
+[[lean_lib]]
+name = "RamseyIncrement"
+globs = ["RamseyIncrement.*"]
+weakLeanArgs = ["-M3000"]
+
+[[lean_lib]]
+name = "Row9"
+weakLeanArgs = ["-M3000"]
