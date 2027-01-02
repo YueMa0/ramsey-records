@@ -1,26 +1,43 @@
-// Checks a colouring of K_n that consists of vertices of M(797) and of new vertices: it has no red clique with more than R
+// Checks a colouring of K_n that consists of vertices of M(q) and of new vertices: it has no red clique with more than R
 // vertices and no blue clique with more than B vertices.  Standard C++17, no libraries.
 //
 //   c++ -O3 -std=c++17 -o check_labels check/check_labels.cpp
-//   ./check_labels graphs/r12_14_1788.txt graphs/r12_14_1788_labels.txt 11 13
-//   ./check_labels graphs/r12_15_1884.txt graphs/r12_15_1884_labels.txt 11 14
-//   ./check_labels graphs/r12_13_1706.txt graphs/r12_13_1706_labels.txt 11 12
+//   ./check_labels GRAPH LABELS R B          for example  ./check_labels graphs/r12_14_1815.txt graphs/r12_14_1815_labels.txt 11 13
 //
-// The colouring M = M(797) and the label files are explained in the first lines of check_1706.py.  The program shows:
+// The colourings in graphs/ have q = 797.  (With -DQQ=1277 the program is compiled for q = 1277; nothing here needs that.)
+//
+// M = M(q) is the Mathon-Shearer colouring of K_(2q+2), q = 797.  Its vertices are the pairs (x, s) with x in F_q or x = oo, and s = 1
+// or -1.  For x != y the edge from (x, s) to (y, t) is red if s*t*C(x, y) = 1 and blue otherwise; C(x, y) is the quadratic
+// character of x - y, and C(oo, x) = C(x, oo) = 1.  The edge from (x, 1) to (x, -1) is blue.  Vertex number x is (x, 1),
+// q + x is (x, -1), 2q is (oo, 1) and 2q + 1 is (oo, -1).
+//
+// Line i of the label file describes vertex i of the colouring (both start from 0):
+//   old x      the vertex x of M;
+//   copy x     a new vertex with the same colours as x towards all old vertices (x itself is not in the colouring);
+//   allred     a new vertex joined in red to all old vertices;
+//   allblue    a new vertex joined in blue to all old vertices.
+//
+// The program shows:
 //
 //  1. The graph file agrees with the labels.  Two old vertices have the colour that they have in M; a copy has the colours of
 //     its vertex of M towards all old vertices; allred and allblue vertices are joined to all old vertices in red, or in blue.
 //     Edges between two new vertices are free, and are read from the file.
-//  2. M has no monochromatic K_11, in the same way as in check_1706.py.
+//  2. M has no monochromatic clique with more than W0 vertices; W0 is 10 for q = 797 and 12 for q = 1277.  Four kinds of
+//     permutations keep the colours of M: shifts, multiplications by squares, an inversion and the exchange of the signs.  With
+//     them every monochromatic triangle can be moved to one with three fixed vertices, and the largest clique among the common
+//     neighbours of these three vertices is computed.
 //  3. No red clique K is too large.  Let S be the set of its new vertices.  If S has an allblue vertex, then K = S; the largest
 //     red clique of new vertices is computed.  Otherwise let D be the set of the vertices of M of which S has a copy, and w(D)
 //     the size of the largest red clique of M in D.  The old vertices of K together with a red clique in D are a red clique of
-//     M, so |K| <= 10 + |S| - w(D).  If a vertex is added to S, then |S| grows by 1 and w(D) by at most 1.  So it is enough to
+//     M, so |K| <= W0 + |S| - w(D).  If a vertex is added to S, then |S| grows by 1 and w(D) by at most 1.  So it is enough to
 //     look at the maximal red cliques S of new vertices that are not allblue.  They are all listed.
 //  4. If the bound of step 3 is too large for some S, the size is computed exactly: for a subset D' of D the largest K has all
 //     allred vertices of S, all copies in S of the vertices in D', and a largest red clique among the old vertices that are
 //     joined in red to all of D'.
 //  5. The same for blue, with the colours exchanged.
+#ifndef QQ
+#define QQ 797
+#endif
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
@@ -64,8 +81,15 @@ template <int W> struct Set {
     Set without(const Set &o) const { Set r; for (int k = 0; k < W; k++) r.w[k] = w[k] & ~o.w[k]; return r; }
     bool operator==(const Set &o) const { return equal(w, w + W, o.w); }
 };
-typedef Set<30> Large;                               // vertices of the colouring, or of M
-typedef Set<6> Small;                                // new vertices
+typedef Set<(QQ == 797 ? 32 : QQ == 1277 ? 44 : 92)> Large;                               // vertices of the colouring, or of M
+typedef Set<8> Small;                                // new vertices
+typedef Set<2> Types;                                // removed vertices of M
+struct Hash {
+    size_t operator()(const Types &d) const {
+        uint64_t h = (d.w[0] ^ d.w[1] * 0x9E3779B97F4A7C15ull) * 0xBF58476D1CE4E5B9ull;
+        return h ^ h >> 31;
+    }
+};
 
 // branch and bound with a greedy colouring
 template <class S> void expand(const vector<S> &adj, S inside, int size, int &best) {
@@ -96,7 +120,8 @@ template <class S> int max_clique(const vector<S> &adj, const S &inside) {
 }
 
 // ---------------------------------------------------------------- the colouring M
-const int Q = 797, INF = Q, N_M = 2 * (Q + 1);
+const int Q = QQ, INF = Q, N_M = 2 * (Q + 1);
+const int W0 = QQ == 797 ? 10 : QQ == 1277 ? 12 : QQ == 2741 ? 14 : -1;   // clique number of M(q), checked in check_base
 const char *NAME[2] = {"blue", "red"};
 int chi[Q];
 
@@ -132,8 +157,9 @@ Large orbit(int start, const vector<vector<int>> &perms) {
 }
 
 void check_base() {
-    int g = 2;                                       // a primitive root; Q - 1 = 4 * 199
-    while (power(g, (Q - 1) / 2) == 1 || power(g, (Q - 1) / 199) == 1) g++;
+    int g = 2;                                       // a primitive root
+    auto primitive = [&](int h) { for (int p = 2, m = Q - 1; m > 1; p++) if (m % p == 0) { if (power(h, (Q - 1) / p) == 1) return false; while (m % p == 0) m /= p; } return true; };
+    while (!primitive(g)) g++;
     vector<int> shift(N_M), scale(N_M), turn(N_M), swap(N_M);
     for (int u = 0; u < N_M; u++) {
         int x = point(u), s = sign(u);
@@ -163,8 +189,8 @@ void check_base() {
             !(orbit(second, {scale}) == both)) fail("M: the three vertices are not general");
         Large common = both & adj[second];
         int size = 3 + max_clique(adj, common);
-        printf("M(797), %s: three vertices have %d common neighbours; largest clique of M: %d\n", NAME[c], common.size(), size);
-        if (size > 10) fail("M has a monochromatic K_11");
+        printf("M(%d), %s: three vertices have %d common neighbours; largest clique of M: %d\n", Q, NAME[c], common.size(), size);
+        if (size > W0) fail("M has a monochromatic clique that is too large");
     }
 }
 
@@ -182,7 +208,7 @@ int main(int argc, char **argv) {
     string line;
     for (ifstream f(argv[1]); getline(f, line);) A.push_back(line);
     const int n = int(A.size());
-    if (n == 0 || n > 1920) fail("the graph file is missing, or the graph is too large for this program");
+    if (n == 0 || n > int(sizeof(Large)) * 8) fail("the graph file is missing, or the graph is too large for this program");
     for (auto &r : A) if (int(r.size()) != n || r.find_first_not_of("01") != string::npos) fail("not a square 0/1 matrix");
     for (int i = 0; i < n; i++) for (int j = 0; j <= i; j++)
         if (A[i][j] != A[j][i] || (i == j && A[i][i] != '0')) fail("the matrix is not symmetric with zero diagonal");
@@ -211,7 +237,7 @@ int main(int argc, char **argv) {
     }
     for (int x = 0; x < N_M; x++) if (!used[x]) { place[x] = int(removed.size()); removed.push_back(x); }
     const int m = int(fresh.size()), r = int(removed.size());
-    if (m > 384 || r > 64) fail("too many new vertices, or too many removed ones, for this program");
+    if (m > 512 || r > 128) fail("too many new vertices, or too many removed ones, for this program");
     for (int i : fresh) if (kind[i] == "copy" && place[name[i]] < 0) fail("a copy of a vertex that is not removed");
     for (int i = 0; i < n; i++) for (int j : old) {
         if (i == j) continue;
@@ -219,7 +245,7 @@ int main(int argc, char **argv) {
         if (red(i, j) != want) fail("vertex " + to_string(i) + " does not have the colours that its label says");
     }
     auto number_of = [&](const char *k) { return int(count(kind.begin(), kind.end(), k)); };
-    printf("%d vertices: %d of M(797), %d copies of the %d others, %d allred, %d allblue; all labels agree with the file\n",
+    printf("%d vertices: %d of M(q), %d copies of the %d others, %d allred, %d allblue; all labels agree with the file\n",
            n, int(old.size()), number_of("copy"), r, number_of("allred"), number_of("allblue"));
 
     // 2. the colouring M
@@ -241,16 +267,17 @@ int main(int argc, char **argv) {
         if (top > limit) too_large();
 
         // w(D): the largest clique of M in a set of removed vertices
-        vector<uint64_t> inner(r, 0);
+        vector<Types> inner(r);
         for (int k = 0; k < r; k++) for (int l = 0; l < r; l++)
-            if (k != l && red_m(removed[k], removed[l]) == c) inner[k] |= 1ull << l;
-        unordered_map<uint64_t, int> known;
-        function<int(uint64_t)> w = [&](uint64_t d) {
-            if (!d) return 0;
+            if (k != l && red_m(removed[k], removed[l]) == c) inner[k].add(l);
+        unordered_map<Types, int, Hash> known;
+        function<int(Types)> w = [&](Types d) {
+            if (d.empty()) return 0;
             auto it = known.find(d);
             if (it != known.end()) return it->second;
-            int k = __builtin_ctzll(d);
-            int size = max(w(d & (d - 1)), 1 + w(d & inner[k]));
+            Types rest = d;
+            int k = rest.pop();
+            int size = max(w(rest), 1 + w(d & inner[k]));
             return known[d] = size;
         };
 
@@ -258,13 +285,13 @@ int main(int argc, char **argv) {
         vector<Large> among(n), near(r);
         for (int i : old) for (int j : old) if (i != j && red(i, j) == c) among[i].add(j);
         for (int k = 0; k < r; k++) for (int j : old) if (red_m(removed[k], name[j]) == c) near[k].add(j);
-        unordered_map<uint64_t, int> computed;
-        auto old_clique = [&](uint64_t d) {
+        unordered_map<Types, int, Hash> computed;
+        auto old_clique = [&](Types d) {
             auto it = computed.find(d);
             if (it != computed.end()) return it->second;
             Large common;
             for (int j : old) common.add(j);
-            for (uint64_t e = d; e; e &= e - 1) common = common & near[__builtin_ctzll(e)];
+            for (Types e = d; !e.empty();) common = common & near[e.pop()];
             return computed[d] = max_clique(among, common);
         };
 
@@ -272,12 +299,16 @@ int main(int argc, char **argv) {
         // copies[k] copies of removed vertex k.  If the result is at most `limit`, it may be only an upper bound.
         vector<int> copies(r, 0);
         int constants = 0;
-        function<int(uint64_t)> largest = [&](uint64_t d) {
+        function<int(Types)> largest = [&](Types d) {
             int size = constants;
-            for (uint64_t e = d; e; e &= e - 1) size += copies[__builtin_ctzll(e)];
-            if (size + 10 - w(d) <= limit) return size + 10 - w(d);
+            for (Types e = d; !e.empty();) size += copies[e.pop()];
+            if (size + W0 - w(d) <= limit) return size + W0 - w(d);
             int best = size + old_clique(d);
-            for (uint64_t e = d; e; e &= e - 1) best = max(best, largest(d & ~(e & -e)));
+            for (Types e = d; !e.empty();) {
+                Types smaller = d;
+                smaller.remove(e.pop());
+                best = max(best, largest(smaller));
+            }
             return best;
         };
 
@@ -288,9 +319,9 @@ int main(int argc, char **argv) {
         function<void(Small, Small)> list = [&](Small p, Small x) {
             if (p.empty()) {
                 if (!x.empty()) return;
-                uint64_t d = 0;
-                for (int a : S) if (name[fresh[a]] >= 0) d |= 1ull << place[name[fresh[a]]];
-                int size = int(S.size()) + 10 - w(d);
+                Types d;
+                for (int a : S) if (name[fresh[a]] >= 0) d.add(place[name[fresh[a]]]);
+                int size = int(S.size()) + W0 - w(d);
                 cliques++;
                 if (size > limit) {
                     exact++;
